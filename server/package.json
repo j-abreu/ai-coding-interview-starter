@@ -11,6 +11,7 @@
     "prisma:migrate": "prisma migrate dev",
     "prisma:studio": "prisma studio",
     "seed": "tsx prisma/seed.ts",
+    "db:reset": "prisma migrate reset --force",
     "lint": "oxlint",
     "test": "vitest run"
   },

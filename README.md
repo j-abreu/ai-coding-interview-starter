@@ -92,11 +92,23 @@ Useful extras:
 
 ```bash
 cd server && npx prisma studio     # browse/edit DB rows in a GUI
+cd server && npm run db:reset      # wipe the DB back to migrations + seed data, in one shot
 
 # in either server/ or client/:
 npm run test    # run unit tests once (vitest run)
 npm run lint    # run oxlint
 ```
+
+`db:reset` runs `prisma migrate reset --force`, which drops the schema,
+reapplies every migration, and (via `prisma.config.ts`) automatically
+reruns `prisma/seed.ts`. Use it any time interview-session data gets messy
+and you want a clean slate without restarting Docker.
+
+Note: Prisma refuses to run this command when it detects it's being invoked
+by an AI coding agent, and will ask for your explicit consent first — that's
+expected, not a bug. It's a real safeguard against an agent nuking a
+database on its own initiative; don't reflexively approve it against
+anything other than this local dev DB.
 
 **Testing pattern**: `server/src/services/item.service.test.ts` mocks the
 repository layer to unit-test business logic without touching the real DB.
@@ -117,6 +129,45 @@ mock one layer down, test the layer you're adding.
    fetch + mutation calls, then update or add `components/` to render the
    new shape. `App.tsx` only needs to change if a new top-level section
    is being added.
+
+## Practicing without wrecking this scaffold
+
+Two different situations, two different resets:
+
+**Rehearsing a fake feature build (do this before the real interview)** — use
+a throwaway git branch instead of any special tooling:
+
+```bash
+git checkout -b practice/fake-feature-name
+# rip out User/Item, build whatever you agreed to practice, go wild
+cd server && npm run db:reset   # clear out whatever schema/data churn you made
+
+# when you're done rehearsing:
+git checkout main
+git branch -D practice/fake-feature-name
+```
+
+`main` never sees the practice work, so you can repeat this as many times as
+you want and always come back to today's clean baseline. This is also good
+habit-forming for the interview itself — cut a branch per feature attempt so
+you always have something to fall back to.
+
+**Reusing this scaffold as the starting point for a genuinely different
+project** (not just practice) — the `User`/`Item` schema and migration
+history won't mean anything to a new project, so reset harder:
+
+```bash
+docker compose down -v            # drop the Postgres volume entirely
+rm -rf server/prisma/migrations
+docker compose up -d
+cd server
+# edit prisma/schema.prisma to the new domain first, then:
+npx prisma migrate dev --name init
+npm run seed   # or rewrite prisma/seed.ts for the new domain first
+```
+
+If you want to keep *this* Brex-specific scaffold intact and untouched,
+`git clone` it into a fresh directory instead of resetting in place.
 
 ## Interview-day checklist
 

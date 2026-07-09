@@ -151,13 +151,22 @@ start from the `practice/rehearsal` branch, which already has the worked
 ```bash
 git checkout practice/rehearsal
 git checkout -b practice/fake-feature-name   # branch off the branch, keep rehearsal itself clean
+cd server && npx prisma generate   # sync the generated client with this branch's schema — see note below
 # rip out User/Item, build whatever you agreed to practice, go wild
-cd server && npm run db:reset   # clear out whatever schema/data churn you made
+npm run db:reset   # clear out whatever schema/data churn you made
 
 # when you're done rehearsing:
 git checkout main
+npx prisma generate   # main's schema is different too — resync again
 git branch -D practice/fake-feature-name
 ```
+
+**Why the `prisma generate` step**: the generated Prisma Client in
+`node_modules` isn't branch-aware — it reflects whatever `schema.prisma`
+was on disk the last time you ran `generate`. Switching branches changes
+the schema file but not the generated client, so TypeScript will complain
+about missing model properties until you regenerate. Get in the habit of
+running it right after every branch switch where the schema differs.
 
 `main` never sees the practice work, so you can repeat this as many times
 as you want and always come back to today's clean baseline. This is also

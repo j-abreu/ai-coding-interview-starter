@@ -18,16 +18,30 @@ actual 3-5 features to build.
 
 ```
 docker-compose.yml   # Postgres service
-server/               # Express API
-  prisma/schema.prisma  # data model (User, Item, ItemStatus enum)
-  prisma/seed.ts        # demo data
-  src/index.ts           # app entry, mounts routers
-  src/routes/             # items.ts, users.ts (REST CRUD)
+server/               # Express API — layered like a production service
+  prisma/schema.prisma   # data model (User, Item, ItemStatus enum)
+  prisma/seed.ts         # demo data
+  src/index.ts            # app entry: middleware, mount apiRouter, error handler
+  src/config/env.ts        # centralized env var access
+  src/routes/               # Express Router: path -> controller wiring
+  src/controllers/           # parse request, call service, shape response
+  src/services/               # business logic, domain error translation
+  src/repositories/            # the only layer that talks to Prisma directly
+  src/dto/                      # zod schemas (validation + inferred types)
+  src/errors/AppError.ts         # NotFoundError, ConflictError, etc.
+  src/middleware/                 # errorHandler, asyncHandler
+  src/lib/prisma.ts                # Prisma client singleton
 client/               # Vite React app
   src/App.tsx            # fetches + renders items, create form, status/delete
   src/lib/api.ts         # typed fetch client
   vite.config.ts         # dev proxy: /api -> http://localhost:4000
 ```
+
+Request flow: `routes` → `controllers` → `services` → `repositories` → Prisma.
+Services throw typed errors (`NotFoundError`, `ConflictError`); the central
+`errorHandler` middleware maps those — and Zod validation errors — to the
+right HTTP status. Controllers stay thin and never touch Prisma directly,
+so swapping the ORM or adding caching only touches `repositories/`.
 
 ## First-time setup
 
@@ -73,7 +87,10 @@ cd server && npx prisma studio     # browse/edit DB rows in a GUI
 
 1. Edit `server/prisma/schema.prisma` (add models/fields/relations).
 2. `npx prisma migrate dev --name <description>` — creates + applies a migration.
-3. Prisma Client types regenerate automatically; update `src/routes/*.ts` accordingly.
+3. Prisma Client types regenerate automatically. Add/update the matching
+   `repository` (Prisma calls), `service` (business logic), `controller`
+   (request/response), `dto` (Zod schema), and `routes` entry — in that order,
+   each one is a small, mechanical step once the layer below it exists.
 4. Update `client/src/lib/api.ts` types and `App.tsx` to match.
 
 ## Interview-day checklist

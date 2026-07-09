@@ -32,16 +32,25 @@ server/               # Express API — layered like a production service
   src/middleware/                 # errorHandler, asyncHandler
   src/lib/prisma.ts                # Prisma client singleton
 client/               # Vite React app
-  src/App.tsx            # fetches + renders items, create form, status/delete
-  src/lib/api.ts         # typed fetch client
-  vite.config.ts         # dev proxy: /api -> http://localhost:4000
+  src/App.tsx             # thin composition root: wires hooks to components
+  src/types/item.ts        # shared domain types (Item, Owner, ItemStatus)
+  src/lib/api.ts            # typed fetch client
+  src/hooks/                 # useItems, useUsers — data fetching + mutations
+  src/components/              # presentational, no data fetching of their own
+  vite.config.ts             # dev proxy: /api -> http://localhost:4000
 ```
 
-Request flow: `routes` → `controllers` → `services` → `repositories` → Prisma.
-Services throw typed errors (`NotFoundError`, `ConflictError`); the central
-`errorHandler` middleware maps those — and Zod validation errors — to the
-right HTTP status. Controllers stay thin and never touch Prisma directly,
-so swapping the ORM or adding caching only touches `repositories/`.
+Backend request flow: `routes` → `controllers` → `services` → `repositories`
+→ Prisma. Services throw typed errors (`NotFoundError`, `ConflictError`);
+the central `errorHandler` middleware maps those — and Zod validation
+errors — to the right HTTP status. Controllers stay thin and never touch
+Prisma directly, so swapping the ORM or adding caching only touches
+`repositories/`.
+
+Frontend data flow: `hooks/` own fetching, loading/error state, and
+mutations; `components/` only receive props and call callbacks — no
+component reaches into `lib/api.ts` directly. `App.tsx` is the only place
+that wires a hook's state to a component's props.
 
 ## First-time setup
 
@@ -91,7 +100,10 @@ cd server && npx prisma studio     # browse/edit DB rows in a GUI
    `repository` (Prisma calls), `service` (business logic), `controller`
    (request/response), `dto` (Zod schema), and `routes` entry — in that order,
    each one is a small, mechanical step once the layer below it exists.
-4. Update `client/src/lib/api.ts` types and `App.tsx` to match.
+4. On the frontend: update `types/`, add/adjust the relevant `hooks/`
+   fetch + mutation calls, then update or add `components/` to render the
+   new shape. `App.tsx` only needs to change if a new top-level section
+   is being added.
 
 ## Interview-day checklist
 

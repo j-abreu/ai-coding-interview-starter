@@ -12,8 +12,22 @@
     "prisma:studio": "prisma studio",
     "seed": "tsx prisma/seed.ts",
     "db:reset": "prisma migrate reset --force",
+    "sync": "prisma generate && npm run db:reset",
     "lint": "oxlint",
     "test": "vitest run"
+  },
+  "scripts-info": {
+    "dev": "Start the API with hot reload",
+    "build": "Type-check and compile to dist/",
+    "start": "Run the compiled server (use after build)",
+    "prisma:generate": "Regenerate the Prisma Client from schema.prisma",
+    "prisma:migrate": "Create and apply a new migration from schema changes",
+    "prisma:studio": "Open Prisma Studio, a GUI for browsing/editing DB rows",
+    "seed": "Run prisma/seed.ts directly, without touching migrations",
+    "db:reset": "Drop the DB, reapply all migrations, and reseed — for a clean slate",
+    "sync": "Regenerate the Prisma Client and reset the DB — run after switching to a branch with a different schema",
+    "lint": "Lint with oxlint",
+    "test": "Run unit tests once"
   },
   "dependencies": {
     "@prisma/client": "^6.5.0",

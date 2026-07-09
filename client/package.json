@@ -10,6 +10,13 @@
     "preview": "vite preview",
     "test": "vitest run"
   },
+  "scripts-info": {
+    "dev": "Start the Vite dev server with hot reload",
+    "build": "Type-check and bundle for production",
+    "lint": "Lint with oxlint",
+    "preview": "Serve the production build locally",
+    "test": "Run unit tests once"
+  },
   "dependencies": {
     "react": "^19.2.7",
     "react-dom": "^19.2.7"

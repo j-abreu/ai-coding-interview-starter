@@ -102,6 +102,7 @@ Useful extras:
 ```bash
 cd server && npx prisma studio     # browse/edit DB rows in a GUI, once you have models
 cd server && npm run db:reset      # wipe the DB back to migrations + seed data, in one shot
+cd server && npm run sync          # prisma generate + db:reset — run after switching branches
 
 # in either server/ or client/:
 npm run test    # run unit tests once (vitest run)
@@ -151,22 +152,24 @@ start from the `practice/rehearsal` branch, which already has the worked
 ```bash
 git checkout practice/rehearsal
 git checkout -b practice/fake-feature-name   # branch off the branch, keep rehearsal itself clean
-cd server && npx prisma generate   # sync the generated client with this branch's schema — see note below
+cd server && npm run sync   # resync generated client + DB with this branch's schema — see note below
 # rip out User/Item, build whatever you agreed to practice, go wild
-npm run db:reset   # clear out whatever schema/data churn you made
 
 # when you're done rehearsing:
 git checkout main
-npx prisma generate   # main's schema is different too — resync again
+npm run sync   # main's schema is different too — resync again
 git branch -D practice/fake-feature-name
 ```
 
-**Why the `prisma generate` step**: the generated Prisma Client in
-`node_modules` isn't branch-aware — it reflects whatever `schema.prisma`
-was on disk the last time you ran `generate`. Switching branches changes
-the schema file but not the generated client, so TypeScript will complain
-about missing model properties until you regenerate. Get in the habit of
-running it right after every branch switch where the schema differs.
+**Why the `sync` step**: neither the generated Prisma Client in
+`node_modules` nor the running Postgres database is branch-aware — both
+just reflect whatever `schema.prisma` was on disk the last time you ran
+`prisma generate` / `migrate`. Switching branches changes the schema file
+but not those two things, so TypeScript will complain about missing model
+properties and the DB won't have the tables the branch's code expects,
+until you resync. `npm run sync` (`prisma generate && npm run db:reset`)
+does both in one shot — get in the habit of running it right after every
+branch switch where the schema differs.
 
 `main` never sees the practice work, so you can repeat this as many times
 as you want and always come back to today's clean baseline. This is also

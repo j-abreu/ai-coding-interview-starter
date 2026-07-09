@@ -13,6 +13,8 @@ actual 3-5 features to build.
 - **Database**: PostgreSQL 16, via Docker Compose
 - **Backend**: Express + TypeScript + Prisma + Zod (validation)
 - **Frontend**: Vite + React + TypeScript + Tailwind CSS v4
+- **Testing**: Vitest in both packages (+ React Testing Library on the frontend)
+- **Linting**: oxlint in both packages (fast, near-zero config)
 
 ## Project layout
 
@@ -90,7 +92,18 @@ Useful extras:
 
 ```bash
 cd server && npx prisma studio     # browse/edit DB rows in a GUI
+
+# in either server/ or client/:
+npm run test    # run unit tests once (vitest run)
+npm run lint    # run oxlint
 ```
+
+**Testing pattern**: `server/src/services/item.service.test.ts` mocks the
+repository layer to unit-test business logic without touching the real DB.
+`client/src/hooks/useItems.test.ts` mocks `lib/api.ts` to test a hook in
+isolation; `client/src/components/ItemForm.test.tsx` tests a presentational
+component via React Testing Library. Follow the same shape for new features:
+mock one layer down, test the layer you're adding.
 
 ## Extending the data model during the interview
 

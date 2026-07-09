@@ -1,6 +1,6 @@
-// Placeholder domain model — swap this out for whatever the interview's
-// agreed-upon product actually needs. Kept here to prove migrations, a
-// real relation, and an enum all work end-to-end before the interview.
+// No models yet — add your domain models here once you've agreed on
+// features with the interviewers, then run:
+//   npx prisma migrate dev --name init
 
 generator client {
   provider = "prisma-client-js"
@@ -9,30 +9,4 @@ generator client {
 datasource db {
   provider = "postgresql"
   url      = env("DATABASE_URL")
-}
-
-model User {
-  id        String   @id @default(uuid())
-  email     String   @unique
-  name      String
-  createdAt DateTime @default(now())
-  items     Item[]
-}
-
-enum ItemStatus {
-  TODO
-  IN_PROGRESS
-  DONE
-}
-
-model Item {
-  id        String     @id @default(uuid())
-  title     String
-  status    ItemStatus @default(TODO)
-  createdAt DateTime   @default(now())
-  updatedAt DateTime   @updatedAt
-  owner     User       @relation(fields: [ownerId], references: [id], onDelete: Cascade)
-  ownerId   String
-
-  @@index([ownerId])
 }

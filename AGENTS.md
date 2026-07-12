@@ -22,6 +22,36 @@ first real work in a session is usually agreeing on a feature and adding one.
 Full worked example of both patterns (User/Item CRUD): `git show
 practice/rehearsal:server/src/services/item.service.ts` and sibling files.
 
+## Adding a new feature
+
+This is the main task during the interview: once a feature is agreed with the
+interviewers, build it bottom-up, one layer at a time. Each step is small and
+mechanical once the layer below it exists — don't skip or collapse layers to
+save time, that's what makes each step fast in the first place.
+
+Backend, in order:
+
+1. `server/prisma/schema.prisma` — add/modify models, fields, relations.
+2. `npx prisma migrate dev --name <feature>` — creates and applies the migration.
+3. `src/repositories/<feature>.repository.ts` — Prisma calls only.
+4. `src/services/<feature>.service.ts` — business logic, throws typed errors.
+5. `src/dto/<feature>.dto.ts` — Zod schema for request validation.
+6. `src/controllers/<feature>.controller.ts` — parse request, call service, shape response.
+7. `src/routes/<feature>.routes.ts`, mounted in `src/routes/index.ts`.
+
+Frontend, in order:
+
+1. `client/src/types/<feature>.ts` — shape matching the API response.
+2. `client/src/hooks/use<Feature>.ts` — fetching, loading/error state, mutations.
+3. `client/src/components/` — presentational pieces, props/callbacks only.
+4. Wire into `App.tsx` last.
+
+Optional: `server/prisma/seed.ts` — add demo data once the model shape is
+real, so the UI has something to show without manual entry after every reset.
+
+Write the test for each piece as you add it (see "Implement → test cycle"
+below) rather than batching tests at the end.
+
 ## Commands
 
 Run from `server/` or `client/` respectively — there is no root-level script

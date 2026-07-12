@@ -178,12 +178,48 @@ npm run seed   # or rewrite prisma/seed.ts for the new domain first
 If you want to keep *this* Brex-specific scaffold intact and untouched,
 `git clone` it into a fresh directory instead of resetting in place.
 
+## Claude Code plugins & agents
+
+**Recommended plugins** (install once, they're user-scoped and follow you to
+any project):
+
+```bash
+claude plugin install typescript-lsp@claude-plugins-official
+claude plugin install security-guidance@claude-plugins-official
+claude plugin install commit-commands@claude-plugins-official
+```
+
+- `typescript-lsp` — real TS language server: live type-error diagnostics
+  after every edit, plus jump-to-definition/find-references. Requires the
+  `typescript-language-server` binary on `$PATH`
+  (`npm install -g typescript-language-server typescript`).
+- `security-guidance` — reviews each change for common vulnerabilities
+  (OWASP-style) as you go and has Claude fix them in the same turn.
+- `commit-commands` — adds `/commit-commands:commit` for a clean git
+  workflow (stage, message, commit) without hand-rolling it each time.
+
+These three were picked deliberately over heavier options (the official
+`code-review`/`pr-review-toolkit` plugins, or third-party 100+ agent
+marketplaces like `wshobson/agents`) because they're near-zero context cost
+and mostly passive — good fit for a 60-minute clock where you can't afford
+plugin overhead eating into build time.
+
+**`reviewer` subagent** (`.claude/agents/reviewer.md`, ships with this repo,
+no install needed) — an adversarial reviewer scoped to *blocking* issues
+only: correctness bugs, major security holes, unhandled edge cases that
+actually break realistic use. It's instructed to ignore style/naming/test-
+coverage nitpicks and to stay silent unless it can name a concrete failure
+scenario, so it's cheap to invoke right before you declare a feature done —
+ask Claude to "use the reviewer subagent on the current diff."
+
 ## Interview-day checklist
 
 - [ ] `docker compose up -d` a few minutes before the call starts (image pull is slow cold)
 - [ ] Confirm `server` and `client` both boot cleanly (`npm run dev` in each)
 - [ ] Confirm http://localhost:5173 loads and shows seeded items
 - [ ] Have your AI coding tool authenticated and ready
+- [ ] Confirm the recommended plugins are installed (`claude plugin list`) —
+      see "Claude Code plugins & agents" above
 - [ ] During feature scoping (first 5-10 min): push for 3-5 features that are
       genuinely demo-able in ~40 minutes, with a clear cut line for what's
       "done" (validation, error states, empty states — not just the happy path)
